@@ -1,0 +1,4 @@
+interface:
+  display_name: "Выкладка веток ELMA365"
+  short_description: "Проверка базы стенда и выкладка веток в личный namespace"
+  default_prompt: "Используй $elma-branch-deploy для проверки контекста, базы стенда и выбора минимального объёма выкладки."
