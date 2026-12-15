@@ -1,0 +1,4 @@
+interface:
+  display_name: "Обновление collector в ELMA365"
+  short_description: "Выпуск collector и обновление сервисов через commonUpdater"
+  default_prompt: "Используй $elma-collector-update для проверки версии collector и подготовки обновления сервисов через commonUpdater."

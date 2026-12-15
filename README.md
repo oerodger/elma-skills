@@ -2,6 +2,8 @@
 
 [elma-common-update](skills/elma-common-update/SKILL.md) помогает проверить или выпустить тег common, обновить Go-сервисы строго через commonUpdater и собрать отчёт по MR. Взаимодействие с GitLab выполняется только через консоль.
 
+[elma-collector-update](skills/elma-collector-update/SKILL.md) проверяет теги collector и обновляет потребителей строго через commonUpdater по списку `services.collector.txt`. [Режимы обновления collector](skills/elma-collector-update/references/updater.md) и [правила выпуска](skills/elma-collector-update/references/version.md).
+
 ## Подготовка
 
 Команды рассчитаны на macOS и Linux. Если у вас уже есть клон, перейдите в его корень и пропустите клонирование.
@@ -11,7 +13,7 @@ git clone https://github.com/oerodger/elma-skills.git
 cd elma-skills
 ```
 
-Выполните нужный блок из корня репозитория. Ссылка на каталог подключает навык вместе с инструкциями и скриптами. Можно подключить оба клиента к одному клону. Используйте доверенный клон на ветке `main`, поскольку переключение ветки меняет содержимое подключённого навыка.
+Выполните нужный блок из корня репозитория. По умолчанию он подключает оба навыка. Для одного оставьте в строке `for name in` только его имя. Ссылка на каталог подключает навык вместе с инструкциями и скриптами. Можно подключить оба клиента к одному клону. Используйте доверенный клон на ветке `main`, поскольку переключение ветки меняет содержимое подключённого навыка.
 
 ## Codex
 
@@ -20,24 +22,27 @@ cd elma-skills
 ```bash
 (
   set -e
-  name=elma-common-update
-  src="$(git rev-parse --show-toplevel)/skills/$name"
-  test -f "$src/SKILL.md"
-  dest="$HOME/.agents/skills/$name"
-  for skill_path in "$dest" "${CODEX_HOME:-$HOME/.codex}/skills/$name"; do
-    if [ -e "$skill_path" ] || [ -L "$skill_path" ]; then
-      echo "Уже существует $skill_path"
-      exit 0
-    fi
+  for name in elma-common-update elma-collector-update; do
+    src="$(git rev-parse --show-toplevel)/skills/$name"
+    test -f "$src/SKILL.md"
+    dest="$HOME/.agents/skills/$name"
+    for skill_path in "$dest" "${CODEX_HOME:-$HOME/.codex}/skills/$name"; do
+      if [ -e "$skill_path" ] || [ -L "$skill_path" ]; then
+        echo "Уже существует $skill_path"
+        continue 2
+      fi
+    done
+    mkdir -p "$HOME/.agents/skills"
+    ln -s "$src" "$dest"
   done
-  mkdir -p "$HOME/.agents/skills"
-  ln -s "$src" "$dest"
 )
 ```
 
 Откройте новую сессию Codex и выберите навык через `$`. Пример запроса без публикации
 
 > $elma-common-update Проверь открытые MR обновления common по задаче TEAM-12345. Ничего не меняй.
+
+> $elma-collector-update Проверь текущую версию collector в develop и рассчитай следующий патч без публикации.
 
 Если навык уже установлен через `$skill-installer` в `~/.codex/skills`, его можно вызвать сразу. Отдельная копия не обновляется при обновлении клона. Для перехода на ссылку сначала перенесите прежнюю копию за пределы каталогов навыков и повторите блок выше.
 
@@ -50,22 +55,25 @@ cd elma-skills
 ```bash
 (
   set -e
-  name=elma-common-update
-  src="$(git rev-parse --show-toplevel)/skills/$name"
-  test -f "$src/SKILL.md"
-  dest="$HOME/.claude/skills/$name"
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    echo "Уже существует $dest"
-    exit 0
-  fi
-  mkdir -p "$HOME/.claude/skills"
-  ln -s "$src" "$dest"
+  for name in elma-common-update elma-collector-update; do
+    src="$(git rev-parse --show-toplevel)/skills/$name"
+    test -f "$src/SKILL.md"
+    dest="$HOME/.claude/skills/$name"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      echo "Уже существует $dest"
+      continue
+    fi
+    mkdir -p "$HOME/.claude/skills"
+    ln -s "$src" "$dest"
+  done
 )
 ```
 
 Откройте новую сессию Claude Code и введите команду в чате
 
 > /elma-common-update Рассчитай следующий тег common от develop. Ничего не публикуй.
+
+> /elma-collector-update Проверь список потребителей collector перед заморозкой без создания MR.
 
 [Документация Claude Code](https://code.claude.com/docs/en/skills)
 
