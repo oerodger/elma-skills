@@ -1,0 +1,4 @@
+interface:
+  display_name: "Обновление common в ELMA365"
+  short_description: "Проверка тега, обновление сервисов и контроль MR"
+  default_prompt: "Используй $elma-common-update для проверки версии common, подготовки раскатки и отчёта о MR."
