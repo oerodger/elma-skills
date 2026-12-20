@@ -1,0 +1,65 @@
+name: Выпустить elma-team
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Версия вида v1.2.3
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: elma-team-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.version }}
+      MODULE: skills/elma-ticket/scripts/elma-team
+    steps:
+      - name: Проверить номер выпуска
+        run: |
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Исключить повторное использование тега
+        run: |
+          if git rev-parse --verify --quiet "refs/tags/$TAG"; then exit 1; fi
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: ${{ env.MODULE }}/go.mod
+          cache: false
+      - name: Проверить клиент
+        working-directory: ${{ env.MODULE }}
+        run: |
+          go vet ./...
+          go test -race ./...
+      - name: Собрать бинарники
+        working-directory: ${{ env.MODULE }}
+        run: |
+          mkdir "$GITHUB_WORKSPACE/dist"
+          for os in darwin linux; do
+            for arch in amd64 arm64; do
+              CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -ldflags "-s -w -X main.releaseVersion=$TAG" -o "$GITHUB_WORKSPACE/dist/elma-team-$os-$arch" .
+            done
+          done
+          cd "$GITHUB_WORKSPACE/dist"
+          test "$(./elma-team-linux-amd64 version)" = "$TAG"
+          sha256sum elma-team-* > SHA256SUMS
+      - name: Подтвердить происхождение файлов
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: dist/*
+      - name: Опубликовать выпуск
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "elma-team $TAG" --generate-notes

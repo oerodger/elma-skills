@@ -6,6 +6,8 @@
 
 [elma-branch-deploy](skills/elma-branch-deploy/SKILL.md) проверяет личный Kubernetes-стенд, базу ветки и образы. При совпадении базы позволяет заменить только изменённый образ. Для смены всей базы использует Quack. Нужны kubectl, доступ к своему dev-namespace, Python 3.9+, jq и для операций с профилем установленный Quack. [Проверка доступа](skills/elma-branch-deploy/references/target.md) · [Выкладка и ошибки](skills/elma-branch-deploy/references/rollout.md)
 
+[elma-ticket](skills/elma-ticket/SKILL.md) читает тикет Team с комментариями и файлами, помогает пройти от проработки до ревью с Superpowers. [Установка и команды elma-team](skills/elma-ticket/references/cli.md) · [Выпуск и обновления](skills/elma-ticket/references/release.md)
+
 ## Подготовка
 
 Команды рассчитаны на macOS и Linux. Если у вас уже есть клон, перейдите в его корень и пропустите клонирование.
@@ -15,7 +17,7 @@ git clone https://github.com/oerodger/elma-skills.git
 cd elma-skills
 ```
 
-Выполните нужный блок из корня репозитория. По умолчанию он подключает все три навыка. Для одного оставьте в строке `for name in` только его имя. Ссылка на каталог подключает навык вместе с инструкциями и скриптами. Можно подключить оба клиента к одному клону. Используйте доверенный клон на ветке `main`, поскольку переключение ветки меняет содержимое подключённого навыка.
+Выполните нужный блок из корня репозитория. По умолчанию он подключает все четыре навыка. Для одного оставьте в строке `for name in` только его имя. Ссылка на каталог подключает навык вместе с инструкциями и скриптами. Можно подключить оба клиента к одному клону. Используйте доверенный клон на ветке `main`, поскольку переключение ветки меняет содержимое подключённого навыка.
 
 ## Codex
 
@@ -24,7 +26,7 @@ cd elma-skills
 ```bash
 (
   set -e
-  for name in elma-common-update elma-collector-update elma-branch-deploy; do
+  for name in elma-common-update elma-collector-update elma-branch-deploy elma-ticket; do
     src="$(git rev-parse --show-toplevel)/skills/$name"
     test -f "$src/SKILL.md"
     dest="$HOME/.agents/skills/$name"
@@ -59,7 +61,7 @@ cd elma-skills
 ```bash
 (
   set -e
-  for name in elma-common-update elma-collector-update elma-branch-deploy; do
+  for name in elma-common-update elma-collector-update elma-branch-deploy elma-ticket; do
     src="$(git rev-parse --show-toplevel)/skills/$name"
     test -f "$src/SKILL.md"
     dest="$HOME/.claude/skills/$name"

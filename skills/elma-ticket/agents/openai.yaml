@@ -1,0 +1,4 @@
+interface:
+  display_name: "Тикеты Team ELMA365"
+  short_description: "От чтения тикета с файлами до реализации и ревью"
+  default_prompt: "Используй $elma-ticket для разбора TEAM-123, прочитай обсуждение и вложения, предложи критерии приёмки."
